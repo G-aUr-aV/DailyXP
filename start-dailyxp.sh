@@ -1,12 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
-# DailyXP Launcher Script
-# This script starts both the server and client
+cd -- "$(dirname -- "$(readlink -f -- "$0")")"
 
-cd "/home/gauravupreti/Personal Projects/DailyXP"
+if [[ "${1:-}" == '--open' ]] && command -v xdg-open >/dev/null; then
+    (sleep 3; xdg-open http://localhost:5173) &
+fi
 
-echo "🎮 Starting DailyXP..."
-echo "================================"
-
-# Run the dev command which starts both server and client
-npm run dev
+exec npm run dev
