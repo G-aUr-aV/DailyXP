@@ -2,7 +2,7 @@
 
 A modern, gamified task tracker for YouTube tutorials, DSA problems, and daily tasks. Level up your learning with XP points, achievements, and AI-powered coaching!
 
-![DailyXP](https://img.shields.io/badge/version-1.0.0-blue) ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-green) ![MongoDB](https://img.shields.io/badge/mongodb-required-brightgreen)
+![DailyXP](https://img.shields.io/badge/version-1.0.0-blue) ![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-green) ![MongoDB](https://img.shields.io/badge/mongodb-required-brightgreen)
 
 ## ✨ Features
 
@@ -21,56 +21,30 @@ A modern, gamified task tracker for YouTube tutorials, DSA problems, and daily t
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24 for development and CI
 - MongoDB (local or Atlas)
-- (Optional) Google Gemini API key for AI features
+- Optional Cerebras or Gemini API key for AI features
 
-### Installation
+### Install and run
+
+From a fresh clone:
 
 ```bash
-# Clone and enter directory
-cd DailyXP
-
-# Install server dependencies
-cd server && npm install
-
-# Install client dependencies
-cd ../client && npm install
-```
-
-### Configuration
-
-1. Copy environment example:
-```bash
+npm ci
 cp server/.env.example server/.env
-```
-
-2. Update `server/.env` with your settings:
-```env
-MONGODB_URI=mongodb://localhost:27017/dailyxp
-GEMINI_API_KEY=your-key-here  # Optional, mock mode if empty
-```
-
-### Running
-
-**Development (both server and client):**
-```bash
-# From root directory
-npm install
 npm run dev
 ```
 
-Or run separately:
-```bash
-# Terminal 1: Server
-cd server && npm run dev
+Set `MONGODB_URI` in `server/.env`. Clear the example API and SMTP credentials for features you do not use. The UI is at http://localhost:5173, and the API is at http://localhost:3001. Set `CLIENT_URL` to the frontend origin if you change it. Run the API on a trusted network because it has no built-in sign-in.
 
-# Terminal 2: Client  
-cd client && npm run dev
+### Verify
+
+```bash
+git ls-files -z -- 'server/src/*.js' 'server/scripts/*.js' | xargs -0 -r -n 1 node --check
+npm run build
 ```
 
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:3001
+The syntax check and production build run without MongoDB or provider credentials.
 
 ### Linux desktop shortcut
 
@@ -138,7 +112,7 @@ DailyXP/
 
 - **Frontend:** React 18, Vite 5, React Router
 - **Backend:** Node.js, Express, MongoDB/Mongoose
-- **AI:** Google Gemini (with mock fallback)
+- **AI:** Cerebras or Google Gemini (with mock fallback)
 - **Styling:** Custom gamified CSS theme
 
 ## 📝 License
