@@ -72,6 +72,19 @@ cd client && npm run dev
 - **Frontend:** http://localhost:5173
 - **Backend API:** http://localhost:3001
 
+### Linux desktop shortcut
+
+With Node.js and npm available to your desktop session and the checkout configured, run this from the repository root:
+
+```bash
+mkdir -p "$HOME/.local/bin"
+ln -s "$(pwd -P)/start-dailyxp.sh" "$HOME/.local/bin/dailyxp"
+install -Dm644 dailyxp.desktop "${XDG_DATA_HOME:-$HOME/.local/share}/applications/dailyxp.desktop"
+```
+
+Launch **DailyXP** from your applications menu. The shortcut opens a terminal and the local app at http://localhost:5173.
+If you move the checkout, update the symlink so it points to the new location.
+
 ## 📁 Project Structure
 
 ```
