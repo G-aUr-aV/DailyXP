@@ -25,10 +25,11 @@ export function extractCSESProblemId(url) {
  * @returns {Object|null} - Problem details or null
  */
 export async function fetchCSESProblem(problemId) {
-    if (!problemId) return null;
+    if (!/^\d+$/.test(problemId)) return null;
 
     try {
         const response = await fetch(`https://cses.fi/problemset/task/${problemId}`, {
+            redirect: 'error',
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
             }

@@ -73,6 +73,10 @@ router.post('/dsa/fetch', async (req, res, next) => {
 router.get('/', async (req, res, next) => {
     try {
         const { status, type, platform, week, dateFrom, dateTo, dateField = 'deadline', dateRanges, spilled } = req.query;
+        const filters = [status, type, platform, week, dateFrom, dateTo, dateField, dateRanges, spilled];
+        if (filters.some(value => value !== undefined && typeof value !== 'string')) {
+            return res.status(400).json({ error: 'Quest filters must be single text values' });
+        }
         const filter = {};
 
         if (status) {

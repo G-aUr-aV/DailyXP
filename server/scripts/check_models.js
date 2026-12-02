@@ -24,16 +24,16 @@ if (!apiKey) {
     process.exit(1);
 }
 
-console.log(`Checking models with key: ${apiKey.substring(0, 5)}...`);
+console.log('Checking Gemini models...');
 
-const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
+const url = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 try {
-    const response = await fetch(url);
+    const response = await fetch(url, { headers: { 'x-goog-api-key': apiKey } });
     const data = await response.json();
 
     if (data.error) {
-        console.error('API Error:', JSON.stringify(data.error, null, 2));
+        console.error('Models API returned status:', response.status);
     } else if (data.models) {
         console.log('\nAvailable Gemini Models:');
         data.models
@@ -44,8 +44,8 @@ try {
                 console.log(`Methods: ${m.supportedGenerationMethods.join(', ')}`);
             });
     } else {
-        console.log('Unexpected response:', data);
+        console.error('Unexpected models response.');
     }
 } catch (error) {
-    console.error('Network Error:', error.message);
+    console.error('Could not reach the models API.');
 }

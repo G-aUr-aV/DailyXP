@@ -28,6 +28,9 @@
     "devDependencies": {
         "concurrently": "^8.2.2"
     },
+    "engines": {
+        "node": ">=22"
+    },
     "overrides": {
         "proxy-addr": "2.0.8",
         "shell-quote": "1.11.0"

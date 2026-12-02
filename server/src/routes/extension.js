@@ -215,9 +215,9 @@ router.post('/progress/batch', async (req, res, next) => {
         const results = [];
 
         for (const update of updates) {
-            const { videoId, currentTime, sessionDuration } = update;
+            const { videoId, currentTime, sessionDuration } = update ?? {};
 
-            if (!videoId || typeof currentTime !== 'number') {
+            if (typeof videoId !== 'string' || !videoId || typeof currentTime !== 'number') {
                 results.push({ videoId, success: false, error: 'Invalid data' });
                 continue;
             }

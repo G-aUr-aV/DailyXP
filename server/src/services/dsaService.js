@@ -8,30 +8,33 @@ import { fetchCodeforcesProblemFromUrl } from './codeforcesService.js';
 import { fetchCSESProblemFromUrl } from './csesService.js';
 import { fetchCodeChefProblemFromUrl } from './codechefService.js';
 
-/**
- * Detect DSA platform from URL
- * @param {string} url - Problem URL
- * @returns {string} - Platform name: 'leetcode', 'codeforces', 'cses', or 'unknown'
- */
+const platformByHost = new Map([
+    ['leetcode.com', 'leetcode'],
+    ['www.leetcode.com', 'leetcode'],
+    ['leetcode.cn', 'leetcode'],
+    ['www.leetcode.cn', 'leetcode'],
+    ['codeforces.com', 'codeforces'],
+    ['www.codeforces.com', 'codeforces'],
+    ['cses.fi', 'cses'],
+    ['www.cses.fi', 'cses'],
+    ['codechef.com', 'codechef'],
+    ['www.codechef.com', 'codechef'],
+]);
+
 export function detectPlatform(url) {
-    if (!url) return 'unknown';
+    if (typeof url !== 'string' || url.length > 2048) return 'unknown';
 
-    const lowerUrl = url.toLowerCase();
-
-    if (lowerUrl.includes('leetcode.com') || lowerUrl.includes('leetcode.cn')) {
-        return 'leetcode';
-    }
-    if (lowerUrl.includes('codeforces.com')) {
-        return 'codeforces';
-    }
-    if (lowerUrl.includes('cses.fi')) {
-        return 'cses';
-    }
-    if (lowerUrl.includes('codechef.com')) {
-        return 'codechef';
+    let parsed;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return 'unknown';
     }
 
-    return 'unknown';
+    if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.port) {
+        return 'unknown';
+    }
+    return platformByHost.get(parsed.hostname) ?? 'unknown';
 }
 
 /**
