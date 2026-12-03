@@ -41,7 +41,7 @@ export function extractCodeChefProblemCode(url) {
  * @returns {Object|null} - Problem details or null
  */
 export async function fetchCodeChefProblem(problemCode) {
-    if (!problemCode) {
+    if (!/^[A-Za-z0-9_]+$/.test(problemCode ?? '')) {
         console.error('No problem code provided');
         return null;
     }
@@ -52,6 +52,7 @@ export async function fetchCodeChefProblem(problemCode) {
         console.log(`[CodeChef API] Fetching: ${apiUrl}`);
 
         const response = await fetch(apiUrl, {
+            redirect: 'error',
             headers: {
                 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                 'Accept': 'application/json',

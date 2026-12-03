@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import { rateLimit } from 'express-rate-limit';
 
 // Import routes
 import questRoutes from './routes/quests.js';
@@ -38,7 +39,7 @@ app.use(cors({
             origin.startsWith('moz-extension://')) {
             callback(null, true);
         } else {
-            callback(null, true); // Allow all for development - tighten in production
+            callback(null, false);
         }
     },
     credentials: true
@@ -55,6 +56,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Routes
+app.use('/api', rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
 app.use('/api/quests', questRoutes);
 app.use('/api/video-progress', videoProgressRoutes);
 app.use('/api/stats', statsRoutes);

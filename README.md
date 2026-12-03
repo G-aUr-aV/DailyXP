@@ -21,7 +21,7 @@ A modern, gamified task tracker for YouTube tutorials, DSA problems, and daily t
 
 ### Prerequisites
 
-- Node.js 24 for development and CI
+- Node.js 22 or newer
 - MongoDB (local or Atlas)
 - Optional Cerebras or Gemini API key for AI features
 
@@ -40,11 +40,11 @@ Set `MONGODB_URI` in `server/.env`. Clear the example API and SMTP credentials f
 ### Verify
 
 ```bash
-git ls-files -z -- 'server/src/*.js' 'server/scripts/*.js' | xargs -0 -r -n 1 node --check
+npm run test --workspace=server
 npm run build
 ```
 
-The syntax check and production build run without MongoDB or provider credentials.
+The tests use fixture URLs and stub requests. They require no MongoDB, provider credentials, or Internet connection.
 
 ### Linux desktop shortcut
 
@@ -110,7 +110,7 @@ DailyXP/
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** React 18, Vite 5, React Router
+- **Frontend:** React 18, Vite 6, React Router
 - **Backend:** Node.js, Express, MongoDB/Mongoose
 - **AI:** Cerebras or Google Gemini (with mock fallback)
 - **Styling:** Custom gamified CSS theme

@@ -23,4 +23,5 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: git ls-files -z -- 'server/src/*.js' 'server/scripts/*.js' | xargs -0 -r -n 1 node --check
+      - run: npm run test --workspace=server
       - run: npm run build

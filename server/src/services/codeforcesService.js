@@ -11,7 +11,17 @@ import * as cheerio from 'cheerio';
  * @returns {Object|null} - { contestId, problemIndex } or null
  */
 export function extractCodeforcesProblemInfo(url) {
-    if (!url) return null;
+    if (typeof url !== 'string' || url.length > 2048) return null;
+
+    let parsed;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return null;
+    }
+    if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.port ||
+        !['codeforces.com', 'www.codeforces.com'].includes(parsed.hostname)) return null;
+    const { pathname } = parsed;
 
     // Handle various Codeforces URL formats:
     // https://codeforces.com/problemset/problem/1/A
@@ -20,25 +30,25 @@ export function extractCodeforcesProblemInfo(url) {
     // https://codeforces.com/edu/course/2/lesson/7/1/practice/contest/289390/problem/C
 
     // Format: /problemset/problem/{contestId}/{index}
-    let match = url.match(/codeforces\.com\/problemset\/problem\/(\d+)\/([A-Za-z]\d?)/i);
+    let match = pathname.match(/^\/problemset\/problem\/(\d+)\/([A-Za-z]\d?)\/?$/i);
     if (match) {
         return { contestId: match[1], problemIndex: match[2].toUpperCase() };
     }
 
     // Format: /contest/{contestId}/problem/{index}
-    match = url.match(/codeforces\.com\/contest\/(\d+)\/problem\/([A-Za-z]\d?)/i);
+    match = pathname.match(/^\/contest\/(\d+)\/problem\/([A-Za-z]\d?)\/?$/i);
     if (match) {
         return { contestId: match[1], problemIndex: match[2].toUpperCase() };
     }
 
     // Format: /gym/{gymId}/problem/{index}
-    match = url.match(/codeforces\.com\/gym\/(\d+)\/problem\/([A-Za-z]\d?)/i);
+    match = pathname.match(/^\/gym\/(\d+)\/problem\/([A-Za-z]\d?)\/?$/i);
     if (match) {
         return { contestId: match[1], problemIndex: match[2].toUpperCase(), isGym: true };
     }
 
     // Format: /edu/course/.../contest/{contestId}/problem/{index} (EDU courses)
-    match = url.match(/codeforces\.com\/edu\/.*\/contest\/(\d+)\/problem\/([A-Za-z]\d?)/i);
+    match = pathname.startsWith('/edu/') && pathname.match(/\/contest\/(\d+)\/problem\/([A-Za-z]\d?)\/?$/i);
     if (match) {
         return { contestId: match[1], problemIndex: match[2].toUpperCase(), isEdu: true };
     }
@@ -55,7 +65,7 @@ export function extractCodeforcesProblemInfo(url) {
  * @returns {Object|null} - Problem details or null
  */
 export async function fetchCodeforcesProblem(contestId, problemIndex, isEdu = false, originalUrl = null) {
-    if (!contestId || !problemIndex) return null;
+    if (!/^\d+$/.test(contestId) || !/^[A-Z]\d?$/.test(problemIndex)) return null;
 
     let problem = null;
     let apiSuccess = false;
@@ -101,9 +111,13 @@ export async function fetchCodeforcesProblem(contestId, problemIndex, isEdu = fa
     // Scrape problem page for description and constraints
     try {
         // For EDU, use original URL; otherwise construct standard URL
-        const pageUrl = isEdu && originalUrl ? originalUrl : `https://codeforces.com/contest/${contestId}/problem/${problemIndex}`;
+        const edu = isEdu && extractCodeforcesProblemInfo(originalUrl);
+        if (isEdu && (!edu?.isEdu || edu.contestId !== contestId || edu.problemIndex !== problemIndex)) return null;
+        const path = edu ? new URL(originalUrl).pathname : `/contest/${contestId}/problem/${problemIndex}`;
+        const pageUrl = `https://codeforces.com${path}`;
         console.log(`[CF Scraper] Fetching: ${pageUrl}`);
         const pageResponse = await fetch(pageUrl, {
+            redirect: 'error',
             headers: {
                 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
