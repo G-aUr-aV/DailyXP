@@ -22,6 +22,6 @@
         "youtube-transcript": "^1.0.6"
     },
     "devDependencies": {
-        "nodemon": "^3.0.2"
+        "nodemon": "^3.1.14"
     }
 }
