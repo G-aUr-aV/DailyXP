@@ -17,8 +17,8 @@
         "express": "^4.22.3",
         "express-rate-limit": "^8.7.5",
         "mongoose": "^8.24.7",
-        "node-cron": "^3.0.3",
-        "nodemailer": "^10.1.4",
+        "node-cron": "^4.6.0",
+        "nodemailer": "^10.6.3",
         "youtube-transcript": "^1.0.6"
     },
     "devDependencies": {
